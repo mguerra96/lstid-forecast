@@ -1,0 +1,48 @@
+# LSTID forecasting — feature download configuration
+# Each source is downloaded at (or near) its native cadence into
+# data/raw/<source>/. Resampling/merging happens later in preprocessing.
+
+time_range:
+  start: "2015-01-01"
+  end:   "2025-12-31"   # inclusive (download chunks per calendar year)
+
+# Finest temporal resolution we are willing to accept, in seconds.
+# Sources whose native cadence is FINER than this are downloaded at this
+# resolution instead, to avoid pulling far too much data over the full range.
+# (Currently affects IMAGE IE-index: 10 s native -> downloaded at this rate.
+#  Sources already at/above this floor, e.g. OMNI/SuperMAG 1-min, are unaffected.)
+min_resolution_seconds: 60   # 1 minute
+
+# Reference geographic location(s) for location-dependent features
+# (solar zenith angle).
+location:
+  longitude: 10.0       # deg East, fixed
+  latitudes: [47.5]     # deg North (solar zenith angle)
+
+# Output directory for raw, native-cadence downloads (relative to repo root)
+output_dir: "data/raw"
+
+# --- Source-specific settings ---------------------------------------------
+
+supermag:
+  # Your SuperMAG registered userid (the "logername" the API requires).
+  # Register at https://supermag.jhuapl.edu/ . Fill this in before running.
+  userid: "PUT_YOUR_SUPERMAG_USERID_HERE"   # or set SUPERMAG_USERID
+  # Indices to request from the SuperMAG indices endpoint.
+  # (Ring current SMR is dropped — SYM-H from OMNI is used instead.)
+  indices: ["sme", "sml", "smu"]
+
+omni:
+  # OMNI 1-minute high-resolution (HRO) product.
+  cadence: "min1"
+
+gfz:
+  # Hp30 / ap30 are 30-minute geomagnetic indices from GFZ Potsdam.
+  indices: ["Hp30", "ap30"]
+
+f107:
+  # F10.7 solar radio flux is a daily value.
+  cadence: "daily"
+  # Which F10.7 variants to keep: "Fadj" (adjusted to 1 AU) and/or "Fobs"
+  # (observed). We keep only the adjusted flux.
+  keys: ["Fadj"]

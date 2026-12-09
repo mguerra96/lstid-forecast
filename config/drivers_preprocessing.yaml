@@ -1,0 +1,186 @@
+# LSTID forecasting — preprocessing configuration
+# Stage 2: clean -> resample to a common grid -> merge into one feature table.
+# Reads raw native-cadence Parquet from data/raw/<source>/ (written by the
+# drivers_download stage) and writes a single merged table + a coverage report.
+
+# Input/output (relative to repo root unless absolute).
+input_dir:  "data/raw"
+output_dir: "data/processed"
+output_file:     "features.parquet"        # single combined merged table
+coverage_report: "coverage_report.csv"      # per-column QC summary
+
+# Common time grid all sources are resampled onto.
+grid:
+  # Target cadence of the merged table. The 1-min sources map 1:1; coarser
+  # sources (gfz 30-min, f107 daily) are forward-filled up to this cadence.
+  cadence: "1min"
+  # Time range of the grid. "auto" spans the min/max timestamp found across all
+  # loaded sources; otherwise give explicit ISO dates (e.g. "2015-01-01").
+  start: "auto"
+  end:   "auto"
+
+# --- Sources --------------------------------------------------------------
+# For each source: the file glob (under input_dir/<dir>), which raw columns to
+# keep (renamed -> final feature name), the native cadence, and how to place it
+# on the grid. drop_cols are removed before anything else.
+#
+#   resample.method: "reindex"  -> source already at grid cadence; align only.
+#                    "ffill"    -> hold each value forward (interval/step series).
+#   resample.limit_minutes: max span a single ffill may bridge (null = no limit).
+#     Prevents a multi-day data gap from being silently filled.
+
+sources:
+
+  omni:
+    dir: "omni"
+    glob: "omni_hro_1min_*.parquet"
+    time_col: "time"
+    keep:
+      F: "imf_b_total"
+      BY_GSE: "imf_by_gse"
+      BY_GSM: "imf_by_gsm"
+      BZ_GSM: "imf_bz_gsm"
+      flow_speed: "sw_speed"
+      proton_density: "sw_density"
+      Pressure: "sw_pressure"
+      E: "sw_efield"
+      SYM_H: "sym_h"
+    resample:
+      method: "reindex"
+
+  derived:
+    dir: "derived"
+    glob: "derived_coupling_*.parquet"
+    time_col: "time"
+    keep:
+      newell_dphi_dt: "newell_dphi_dt"
+      e_kl_mV_m: "e_kl"
+      clock_angle_rad: "imf_clock_angle"
+      bt_nT: "imf_bt"
+    resample:
+      method: "reindex"
+
+  image:
+    dir: "image"
+    glob: "image_ie_*.parquet"
+    time_col: "time"
+    drop_cols: ["ref1", "ref2", "ref3", "ref4"]
+    keep:
+      IL: "image_il"
+      IU: "image_iu"
+      IE: "image_ie"
+    resample:
+      method: "reindex"
+    # Baseline-jump correction, ported from a prior project's MATLAB logic.
+    # IMAGE IL/IU have step discontinuities (station dropouts/reconfigs) that
+    # shift the baseline by a large constant (e.g. IU stuck near +12000 nT).
+    # Split each channel on jumps where |diff| > jump_threshold, re-zero each
+    # inter-jump segment to its own extremum, then subtract a rolling
+    # extremum to detrend against a slowly varying baseline. IU/IE are >=0
+    # envelopes (detrend via rolling min); IL is <=0 (corrected on |IL|, sign
+    # "negative", then negated back). IE is recomputed from the corrected
+    # IL/IU afterward. Runs before range/despike cleaning.
+    baseline_correction:
+      jump_correction:
+        columns:
+          image_il: "negative"    # IL <= 0
+          image_iu: "positive"    # IU >= 0
+        jump_threshold: 500.0          # nT; |diff| above this = a baseline jump
+        detrend_window_minutes: 2880   # 2 days
+      recompute:
+        as: "iu_minus_il"
+        target: "image_ie"
+        iu: "image_iu"
+        il: "image_il"
+        clip_min: 0
+
+  supermag:
+    dir: "supermag"
+    glob: "supermag_indices_*.parquet"
+    time_col: "time"
+    drop_cols: ["tval"]
+    keep:
+      SME: "sme"
+      SML: "sml"
+      SMU: "smu"
+    resample:
+      method: "reindex"
+
+  sza:
+    dir: "sza"
+    glob: "sza_1min_*.parquet"
+    time_col: "time"
+    keep:
+      sza_lat47p5: "sza"
+    resample:
+      method: "reindex"
+
+
+  gfz_ap30:
+    dir: "gfz"
+    glob: "gfz_ap30_*.parquet"
+    time_col: "time"
+    keep:
+      ap30: "ap30"
+    resample:
+      method: "ffill"
+      limit_minutes: 60          # 30-min index; bridge at most one extra step
+
+  gfz_hp30:
+    dir: "gfz"
+    glob: "gfz_hp30_*.parquet"
+    time_col: "time"
+    keep:
+      Hp30: "hp30"
+    resample:
+      method: "ffill"
+      limit_minutes: 60
+
+  f107:
+    dir: "f107"
+    glob: "f107_daily_*.parquet"
+    time_col: "time"
+    keep:
+      Fadj: "f107"
+    resample:
+      method: "ffill"
+      limit_minutes: 2880        # daily value; bridge up to ~2 days
+
+# --- Cleaning / outlier handling ------------------------------------------
+# Applied to the FINAL feature columns (post-rename), before resampling.
+#
+#   range:  [lo, hi]  values outside -> NaN (use null for an open bound).
+#           Catches fill values (OMNI uses 999.9 / 9999.99 etc.) and unphysical
+#           readings. Bounds are deliberately generous physical limits.
+#   despike: rolling median absolute deviation filter.
+#       window_minutes: rolling window.
+#       n_mad:          flag points > n_mad * MAD from the local median -> NaN.
+#       enabled:        per-column on/off.
+clean:
+  # Drop these sentinel/fill values to NaN for every column before range checks.
+  fill_values: [999.9, 9999.99, 99999.9, 99.99, -1.0e31]
+
+  range:
+    sw_density:   [0.0, 200.0]      # protons/cc
+    sw_speed:     [100.0, 1500.0]   # km/s
+    sw_pressure:  [0.0, 100.0]      # nPa
+    imf_b_total:  [0.0, 100.0]      # nT
+    imf_by_gse:   [-100.0, 100.0]
+    imf_by_gsm:   [-100.0, 100.0]
+    imf_bz_gsm:   [-100.0, 100.0]
+    sw_efield:    [-50.0, 50.0]     # mV/m
+    sym_h:        [-1000.0, 500.0]  # nT
+    sza:          [0.0, 180.0]      # degrees
+    ap30:         [0.0, 1000.0]
+    hp30:         [0.0, 12.0]
+    f107:         [50.0, 500.0]
+
+  despike:
+    # Geomagnetic / electrojet series carry isolated instrument spikes.
+    sym_h:    {enabled: true,  window_minutes: 60, n_mad: 8.0}
+    image_il: {enabled: true,  window_minutes: 30, n_mad: 10.0}
+    image_iu: {enabled: true,  window_minutes: 30, n_mad: 10.0}
+    image_ie: {enabled: true,  window_minutes: 30, n_mad: 10.0}
+    sme:      {enabled: true,  window_minutes: 30, n_mad: 10.0}
+    sml:      {enabled: true,  window_minutes: 30, n_mad: 10.0}
+    smu:      {enabled: true,  window_minutes: 30, n_mad: 10.0}

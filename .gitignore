@@ -1,0 +1,12 @@
+# Inputs, model outputs and figures: downloaded or regenerated (see README)
+data/
+figures/
+
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Local overrides / secrets
+config.local.yaml
+.env

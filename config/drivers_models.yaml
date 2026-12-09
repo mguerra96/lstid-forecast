@@ -1,0 +1,26 @@
+# Models: logistic baselines and the GRU (rolling-origin cross-validation)
+
+dataset_path: data/processed/forecast_dataset.parquet
+columns_json: data/processed/forecast_columns.json     # written by drivers_features.py
+out_dir: data/models
+
+# Each fold trains on all years <= train_end and tests on the next year.
+cv_folds:
+  - {train_end: 2020, test: [2021]}
+  - {train_end: 2021, test: [2022]}
+  - {train_end: 2022, test: [2023]}
+  - {train_end: 2023, test: [2024]}
+  - {train_end: 2024, test: [2025]}
+
+# Logistic baselines: L2, C = inverse regularization strength, balanced class weights;
+# beta-calibrated on the last 15% of each training span.
+model:
+  C: 1.0
+  class_weight: balanced
+  max_iter: 500
+
+# Feature groups of each baseline: "climatology" = harmonics + F10.7 + SZA;
+# "drivers" = latest value and 3 h / 6 h means of each driver.
+variants:
+  climatology: [climatology]
+  climatology_plus_drivers: [climatology, drivers]

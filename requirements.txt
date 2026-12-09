@@ -1,0 +1,15 @@
+# Python 3.11. Versions are the ones the paper's results were produced with;
+# newer minor versions are expected to work.
+numpy>=2.0            # tested 2.3.5
+pandas>=2.2           # tested 2.3.3
+scipy>=1.13           # tested 1.17.1
+requests>=2.31        # tested 2.32.5
+pyyaml>=6.0           # tested 6.0.3
+pyarrow>=15.0         # tested 24.0.0 (parquet engine)
+supermag-api>=0.0.6   # tested 0.0.6 (SuperMAG indices; needs a registered userid)
+polars>=1.0           # tested 1.39.3
+scikit-learn>=1.8     # tested 1.8.0 (logistic baselines, metrics)
+torch>=2.0            # tested 2.13.0, CPU only (GRU)
+shap>=0.51            # tested 0.51.0 (GradientExplainer for the GRU)
+matplotlib>=3.8       # tested 3.10.8
+pytest>=8             # tested 9.1.1

@@ -1,0 +1,37 @@
+# Forecast dataset (scripts/drivers_features.py) and shared inputs of the lag
+# study, the baselines and the GRU.
+#
+# The tabular dataset for the logistic baselines has one row per 15-min slot:
+# the activity target, climatology terms, and per driver its latest value and
+# 3 h / 6 h trailing means, all ending at issue time t.
+
+# --- inputs / outputs -------------------------------------------------------
+features_path: data/processed/features.parquet       # from drivers_preprocessing.py
+# LSTID catalogue: trains.csv of the Zenodo release (Guerra et al., 2026,
+# doi:10.5281/zenodo.23496050). The loader keeps the high+medium confidence
+# trains, the paper's subset.
+catalogue: data/catalogue/trains.csv
+out_path: data/processed/forecast_dataset.parquet
+
+# --- grid -------------------------------------------------------------------
+grid_minutes: 15           # one row per 15 min; Hp30 uses its last completed 30-min interval
+
+# Temporal views per driver: 0 = latest value, N = N-hour trailing mean.
+driver_windows_hours: [0, 3, 6]
+
+# Extra lead (hours) between the end of the driver views and t; 0 in the paper.
+forecast_horizon_hours: 0
+
+# --- driver features --------------------------------------------------------
+# name: [feature_column, lag_hours, transform]; transform: null | abs
+# The baselines read the same three drivers as the GRU.
+drivers:
+  Hp30:     [hp30,     0, null]
+  E_KL:     [e_kl,     0, null]
+  IMAGE_IE: [image_ie, 0, null]
+
+# --- climatology / geometry controls ---------------------------------------
+f107_column: f107          # previous day's adjusted flux (build.causal_view)
+sza_column: sza
+season_harmonics: 2        # annual + semiannual
+localtime_harmonics: 2     # diurnal + semidiurnal

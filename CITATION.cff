@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+title: "lstid-forecast: explainable probabilistic forecasting of LSTIDs over Europe"
+abstract: >-
+  lstid-forecast downloads solar-wind and geomagnetic drivers, builds a 15-min
+  dataset against the vespagram LSTID catalogue over Europe (2015-2025), trains
+  and evaluates a calibrated GRU warning of LSTID activity 3 and 6 hours ahead
+  with rolling-origin cross-validation, explains it with SHAP, and produces every
+  number and figure of the accompanying paper.
+authors:
+  - family-names: Guerra
+    given-names: Marco
+    affiliation: "Istituto Nazionale di Geofisica e Vulcanologia (INGV)"
+    orcid: "https://orcid.org/0000-0001-9993-2366"
+repository-code: "https://github.com/mguerra96/lstid-forecast"
+license: MIT
+version: 1.0.0
+keywords:
+  - LSTID
+  - travelling ionospheric disturbances
+  - space weather
+  - forecasting
+  - GRU
+  - SHAP
+  - ionosphere
