@@ -28,7 +28,8 @@ with SHAP. Every number, table and figure of the paper comes from
 
 The model outputs behind every table and figure (out-of-fold predictions, SHAP
 values, trained GRU weights, event keograms) are archived separately:
-*[outputs record DOI, to be added]*.
+Zenodo, [doi:10.5281/zenodo.25009348](https://doi.org/10.5281/zenodo.25009348).
+Unpacked into a clone, it lets `gru_analysis.py` and `gru_shap.py` run without retraining.
 
 ## Install
 
