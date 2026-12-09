@@ -16,6 +16,8 @@ authors:
 repository-code: "https://github.com/mguerra96/lstid-forecast"
 license: MIT
 version: 1.0.0
+doi: 10.5281/zenodo.25008959
+date-released: 2026-12-09
 keywords:
   - LSTID
   - travelling ionospheric disturbances

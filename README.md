@@ -1,8 +1,10 @@
 # lstid-forecast
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25008959.svg)](https://doi.org/10.5281/zenodo.25008959)
+
 Code for the paper *From the Solar Wind to the European Ionosphere: Explainable
 Probabilistic Forecasting of Large-Scale Traveling Ionospheric Disturbances*
-(Guerra, Cesaroni, Ventriglia & Spogli, submitted to *Space Weather*).
+(Guerra, Cesaroni, Ventriglia & Spogli, in preparation for *Space Weather*).
 
 A GRU issues a calibrated probability that LSTID activity occurs over Europe
 within the next 3 or 6 hours, from three geomagnetic drivers (the Kan–Lee
@@ -76,7 +78,8 @@ tests/                   pytest suite
 ## Citation
 
 If you use this code, please cite the paper and this software (see
-`CITATION.cff`; Zenodo DOI *[to be added]*).
+`CITATION.cff`): Zenodo, [doi:10.5281/zenodo.25008959](https://doi.org/10.5281/zenodo.25008959)
+(all versions; the paper used v1.0.0, [doi:10.5281/zenodo.25008960](https://doi.org/10.5281/zenodo.25008960)).
 
 ## License
 
