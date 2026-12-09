@@ -28,7 +28,7 @@ with SHAP. Every number, table and figure of the paper comes from
 
 The model outputs behind every table and figure (out-of-fold predictions, SHAP
 values, trained GRU weights, event keograms) are archived separately:
-Zenodo, [doi:10.5281/zenodo.25009348](https://doi.org/10.5281/zenodo.25009348).
+Zenodo, [doi:10.5281/zenodo.25009347](https://doi.org/10.5281/zenodo.25009347).
 Unpacked into a clone, it lets `gru_analysis.py` and `gru_shap.py` run without retraining.
 
 ## Install
@@ -79,8 +79,7 @@ tests/                   pytest suite
 ## Citation
 
 If you use this code, please cite the paper and this software (see
-`CITATION.cff`): Zenodo, [doi:10.5281/zenodo.25008959](https://doi.org/10.5281/zenodo.25008959)
-(all versions; the paper used v1.0.0, [doi:10.5281/zenodo.25008960](https://doi.org/10.5281/zenodo.25008960)).
+`CITATION.cff`): Zenodo, [doi:10.5281/zenodo.25008959](https://doi.org/10.5281/zenodo.25008959).
 
 ## License
 
